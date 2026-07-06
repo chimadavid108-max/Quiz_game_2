@@ -31,11 +31,9 @@ class Score:
     @classmethod
     def from_dict(cls, data):
         score = cls(data["mode"], data["score"])
-        score._Score__datetime = data["datetime"]
+        score.__datetime = data["datetime"]
         return score
 
     def __str__(self):
-        return (
-            f"[{self.mode.upper()} {self.MODE_EMOJI[self.mode]}",
-            f"{self.score} pts — {self.date()}",
-        )
+        emoji = self.MODE_EMOJI[self.mode]
+        return f"[{self.mode.upper()}] {emoji} {self.score} pts — {self.date()}"
