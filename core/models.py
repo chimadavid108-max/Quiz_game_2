@@ -28,10 +28,13 @@ class Score:
             "datetime": self.__datetime,
         }
 
+    def _set_datetime(self, dt_string):
+        self.__datetime = dt_string
+
     @classmethod
     def from_dict(cls, data):
         score = cls(data["mode"], data["score"])
-        score._Score__datetime = data["datetime"]
+        score._set_datetime(data["datetime"])
         return score
 
     def __str__(self):
