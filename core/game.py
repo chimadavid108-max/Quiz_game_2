@@ -149,6 +149,7 @@ class Game:
         self.__last_daily_date = date.today().isoformat()
 
 
+#Returns multiplier according to streak
 def get_multiplier(streak):
     if streak >= 10:
         return 3.0
