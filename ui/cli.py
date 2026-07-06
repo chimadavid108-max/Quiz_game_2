@@ -258,7 +258,9 @@ def run(title, filepath):
             elif choice == "0":
                 ans = input("\n  Exit? (yes/no): ").strip().lower()
                 if ans in ["y", "yes"]:
-                    print("  👋 Goodbye.")
+                    print(line("~", 53))
+                    print(f"\n{' ' * 6}👋 Brain break time! See you next time!\n")
+                    print(line("~", 53))
                     break
             else:
                 print("\n  ❌ Invalid input.")
