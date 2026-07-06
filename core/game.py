@@ -63,6 +63,9 @@ class Game:
         elif mode == "hard":
             num_questions = NUM_HARD_QUESTIONS
             r1, r2, points = 50, 500, 50
+        else:
+            num_questions = 0
+            r1, r2, points = 0, 0, 0
 
         return self.question_generator(r1, r2, num_questions), points
 
