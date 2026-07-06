@@ -35,7 +35,5 @@ class Score:
         return score
 
     def __str__(self):
-        return (
-            f"[{self.mode.upper()} {self.MODE_EMOJI[self.mode]}",
-            f"{self.score} pts — {self.date()}",
-        )
+        emoji = self.MODE_EMOJI[self.mode]
+        return f"[{self.mode.upper()} {emoji} {self.score} pts — {self.date()}"

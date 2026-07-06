@@ -56,18 +56,18 @@ class Game:
 
         if mode == "easy":
             num_questions = NUM_EASY_QUESTIONS
-            r1, r2, points = 1, 20, 5
+            r1, r2, base_point = 1, 20, 5
         elif mode == "moderate":
             num_questions = NUM_MODERATE_QUESTIONS
-            r1, r2, points = 10, 50, 20
+            r1, r2, base_point = 10, 50, 20
         elif mode == "hard":
             num_questions = NUM_HARD_QUESTIONS
-            r1, r2, points = 50, 500, 50
+            r1, r2, base_point = 50, 500, 50
         else:
             num_questions = 0
-            r1, r2, points = 0, 0, 0
+            r1, r2, base_point = 0, 0, 0
 
-        return self.question_generator(r1, r2, num_questions), points
+        return self.question_generator(r1, r2, num_questions), base_point
 
     def add_score(self, mode, score):
         score_obj = Score(mode, score)
@@ -149,7 +149,7 @@ class Game:
         self.__last_daily_date = date.today().isoformat()
 
 
-# Returns multiplier according to streak
+#Returns multiplier according to streak
 def get_multiplier(streak):
     if streak >= 10:
         return 3.0
