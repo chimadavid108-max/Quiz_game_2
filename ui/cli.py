@@ -261,6 +261,7 @@ def run(title, filepath):
                     print(line("~", 53))
                     print(f"\n{' ' * 6}👋 Brain break time! See you next time!\n")
                     print(line("~", 53))
+                    time.sleep(3)
                     break
             else:
                 print("\n  ❌ Invalid input.")
