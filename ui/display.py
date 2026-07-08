@@ -1,5 +1,11 @@
 from config import DIVIDER_WIDTH as dw
 
+DIFFICULTY_COLORS = {
+    "easy"    : "🟢 Easy",
+    "moderate": "🟠 Moderate",
+    "hard"    : "🔴 Hard",
+    "daily"   : "🎯 Daily"
+}
 
 def line(char="=", width=dw):
     return char * width
@@ -46,10 +52,9 @@ def print_search_menu():
 
 
 def print_question_header(question_num, mode, streak_label):
-    m_emoji = {"easy": "🟢", "moderate": "🟠", "hard": "🔴", "daily": "🎯"}
     print(line())
     print(
-        f"  QUESTION {question_num} | {mode.upper()} {m_emoji[mode]} | {streak_label}"
+        f"  QUESTION {question_num} | {DIFFICULTY_COLORS[mode]} | {streak_label}"
     )
     print(line() + "\n")
 
