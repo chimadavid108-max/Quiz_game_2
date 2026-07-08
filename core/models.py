@@ -8,6 +8,9 @@ class Score:
         self.mode = mode
         self.score = int(score)
         self.__datetime = datetime.now().isoformat()
+    
+    def get_date(self):
+        return self.__datetime
 
     def date(self):
         return datetime.fromisoformat(self.__datetime).strftime("%d %b %Y %H:%M")
@@ -39,4 +42,4 @@ class Score:
 
     def __str__(self):
         emoji = self.MODE_EMOJI[self.mode]
-        return f"[{self.mode.upper()} {emoji} {self.score} pts — {self.date()}"
+        return f"[{self.mode.upper()}] {emoji} {self.score} pts — {self.date()}"
