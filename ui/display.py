@@ -70,7 +70,7 @@ def print_all_scores(game):
     else:
         for s in game.all_scores():
             print(f"  {s}")
-            print(line())
+            print(line("—"))
 
 
 def print_result(result, query):
