@@ -77,7 +77,7 @@ class Game:
         return score_obj
 
     def all_scores(self):
-        return sorted(self.__scores.values(), key=lambda x: x.date(), reverse=True)
+        return sorted(self.__scores.values(), key=lambda x: x.get_date(), reverse=True)
 
     def search_by_date(self, date):
         return [s for s in self.__scores.values() if s.match_date(date)]
