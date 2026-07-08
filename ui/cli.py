@@ -259,7 +259,7 @@ def run(title, filepath):
                 ans = input("\n  Exit? (yes/no): ").strip().lower()
                 if ans in ["y", "yes"]:
                     print(line("~", 53))
-                    print(f"\n{' ' * 6}👋 Brain break time! See you next time!\n")
+                    print(f"\n{' ' * 6}👋 Thanks for playing!\n")
                     print(line("~", 53))
                     time.sleep(3)
                     break
