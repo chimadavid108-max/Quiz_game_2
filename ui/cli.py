@@ -170,22 +170,6 @@ def play_questions(questions, base_points, mode):
     return score, total, correct
 
 
-def check_answer(filepath, game):
-    mode = mode_menu()
-    if mode is None:
-        return
-
-    questions, base_points = game.generate_questions(mode)
-    score, total, correct = play_questions(questions, base_points, mode)
-
-    clear_screen()
-    if game.is_perfect(correct, total):
-        print_perfect_game()
-    print_game_result(score, correct, total, mode)
-    game.add_score(mode, score)
-    game.save_game(filepath)
-
-
 def daily_challenge(filepath, game):
     if game.has_played_today():
         print("  🎯 You've already completed today's challenge.")
@@ -205,6 +189,40 @@ def daily_challenge(filepath, game):
 
     game.add_score("daily", score)
     game.mark_daily_played()
+    game.save_game(filepath)
+
+
+# This function plays game using mode from terminal arguement.
+# It handles easy, moderate, and hard.
+# It loads and save to file
+def play_mode(mode, filepath):
+    game = Game()
+    game.load_game(filepath)
+
+    questions, base_points = game.generate_questions(mode)
+    score, total, correct = play_questions(questions, base_points, mode)
+
+    clear_screen()
+    if game.is_perfect(correct, total):
+        print_perfect_game()
+    print_game_result(score, correct, total, mode)
+    game.add_score(mode, score)
+    game.save_game(filepath)
+
+
+def check_answer(filepath, game):
+    mode = mode_menu()
+    if mode is None:
+        return
+
+    questions, base_points = game.generate_questions(mode)
+    score, total, correct = play_questions(questions, base_points, mode)
+
+    clear_screen()
+    if game.is_perfect(correct, total):
+        print_perfect_game()
+    print_game_result(score, correct, total, mode)
+    game.add_score(mode, score)
     game.save_game(filepath)
 
 
