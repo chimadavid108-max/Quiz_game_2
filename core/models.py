@@ -8,7 +8,7 @@ class Score:
         self.mode = mode
         self.score = int(score)
         self.__datetime = datetime.now().isoformat()
-    
+
     def get_date(self):
         return self.__datetime
 
