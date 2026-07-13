@@ -27,6 +27,15 @@ python main.py
 
 Then just follow the menu — type a number and press enter.
 
+### Terminal quick play
+
+**Choose any mode of your choice**
+```bash
+python main.py easy
+```
+
+Boom the game starts
+
 ## Project structure
 
 - `main.py` – starting point of the program
