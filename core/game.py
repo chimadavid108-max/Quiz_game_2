@@ -1,3 +1,8 @@
+from datetime import date
+import random
+from exceptions import InvalidModeError
+from core.models import Score
+from core.storage import load_data, save_data
 from config import (
     VALID_MODES,
     NUM_EASY_QUESTIONS,
@@ -5,11 +10,13 @@ from config import (
     NUM_HARD_QUESTIONS,
     DAILY_QUESTIONS,
 )
-from datetime import date
-import random
-from exceptions import InvalidModeError
-from core.models import Score
-from core.storage import load_data, save_data
+
+# Used in question generator for cleaner logic
+OPERATIONS = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b
+}
 
 
 class Game:
@@ -28,8 +35,8 @@ class Game:
 
             if op == "/":
                 answer = random.randint(1, 10)
-                num1 = num2 * answer
-                q = f"{num1} {op} {num2}"
+                num1   = num2 * answer
+                q      = f"{num1} {op} {num2}"
                 if q not in questions:
                     questions[q] = answer
 
@@ -40,12 +47,7 @@ class Game:
 
                 q = f"{num1} {op} {num2}"
                 if q not in questions:
-                    if op == "+":
-                        questions[q] = num1 + num2
-                    elif op == "-":
-                        questions[q] = num1 - num2
-                    elif op == "*":
-                        questions[q] = num1 * num2
+                    questions[q] = OPERATIONS[op](num1, num2)
 
         return questions
 
@@ -79,14 +81,8 @@ class Game:
     def all_scores(self):
         return sorted(self.__scores.values(), key=lambda x: x.get_date(), reverse=False)
 
-    def search_by_date(self, date):
-        return [s for s in self.__scores.values() if s.match_date(date)]
-
-    def search_by_score(self, score):
-        return [s for s in self.__scores.values() if s.match_score(score)]
-
-    def search_by_mode(self, mode):
-        return [s for s in self.__scores.values() if s.match_mode(mode)]
+    def search(self, predicate):
+        return [s for s in self.__scores.values() if predicate(s)]
 
     def stats(self):
         result = {}
