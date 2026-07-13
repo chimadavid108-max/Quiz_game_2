@@ -58,17 +58,17 @@ def search_menu(game):
 
         if choice == "1":
             date = input("\n  Date (YYYY-MM-DD): ").strip()
-            return (game.search_by_date(date), "By date")
+            return (game.search(lambda s: s.match_date(date)), "By date")
         elif choice == "2":
             try:
                 score = int(input("\n  Score: "))
-                return (game.search_by_score(score), "By score")
+                return (game.search(lambda s: s.match_score(score)), "By score")
             except ValueError:
                 print("  ❌ Score must be a number.")
                 return [], "By score"
         elif choice == "3":
             mode = input("\n  Mode: ").strip().lower()
-            return (game.search_by_mode(mode), "By mode")
+            return (game.search(lambda s: s.match_mode(mode)), "By mode")
         elif choice == "0":
             return None
         else:
@@ -276,9 +276,9 @@ def run(title, filepath):
             elif choice == "0":
                 ans = input("\n  Exit? (yes/no): ").strip().lower()
                 if ans in ["y", "yes"]:
-                    print("\n" + line("~", 53))
+                    print("\n" + line("~"))
                     print(f"{' ' * 6}👋 Brain break time! See you next time!")
-                    print(line("~", 53))
+                    print(line("~"))
                     time.sleep(1)
                     break
             else:

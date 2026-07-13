@@ -90,22 +90,22 @@ def print_stats(game):
     print(line())
     print(f"{' ' * 15}📊 STATISTICS")
     print(line() + "\n")
-
-    print(f"  {'Mode':<10}  {'Games':<6} {'Total':<7} {'Best':<6} {'Average':<7}")
-    print("  " + line("-", 41))
+    
+    print("   " + line("—", 49))
+    print(f"  | {'Mode':<8} |  {'Games':<6} | {'Total':<7} | {'Best':<6} | {'Average':<7} |")
+    print("  |" + line("—", 49) + "|")
     for m, t in game.stats().items():
         print(
-            f"  {m.upper():<10} {t['games']:>6} {t['total']:>7}",
-            f"{t['best']:>6} {t['average']:>7}",
-        )
-    print("\n" + line())
+            f"  | {m.upper():<8} |  {t['games']:>6} | {t['total']:>7} |",
+            f"{t['best']:>6} | {t['average']:>7} |"           )
+    print("   " + line("—", 49))
 
 
 def print_perfect_game():
-    print(line() + "\n")
-    print("      🌟  PERFECT GAME!  🌟\n")
+    print(line())
+    print("      🌟  PERFECT GAME!  🌟")
     print("  Every answer was correct!")
-    print("\n" + line() + "\n")
+    print(line() + "\n")
 
 
 def print_game_result(score, correct, total, mode):
