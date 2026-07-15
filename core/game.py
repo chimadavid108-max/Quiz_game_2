@@ -1,5 +1,6 @@
-from datetime import date
 import random
+import functools
+from datetime import date
 from exceptions import InvalidModeError
 from core.models import Score
 from core.storage import load_data, save_data
@@ -17,6 +18,16 @@ OPERATIONS = {
     "-": lambda a, b: a - b,
     "*": lambda a, b: a * b
 }
+
+
+def validate_mode(func):
+    @functools.wraps(func)
+    def wrapper(self, mode, *args, **kwargs):
+        mode = mode.lower()
+        if mode not in VALID_MODES:
+            raise InvalidModeError(f"Invalid mode '{mode}'")
+        return func(self, mode, *args, **kwargs)
+    return wrapper
 
 
 class Game:
@@ -51,11 +62,8 @@ class Game:
 
         return questions
 
+    @validate_mode
     def generate_questions(self, mode):
-        mode = mode.lower()
-        if mode not in VALID_MODES:
-            raise InvalidModeError(f"Invalid mode '{mode}'")
-
         if mode == "easy":
             num_questions = NUM_EASY_QUESTIONS
             r1, r2, base_point = 1, 20, 5
@@ -71,6 +79,7 @@ class Game:
 
         return self.question_generator(r1, r2, num_questions), base_point
 
+    @validate_mode
     def add_score(self, mode, score):
         score_obj = Score(mode, score)
         self.serial_num += 1
@@ -118,7 +127,8 @@ class Game:
 
     def is_perfect(self, correct, total):
         return correct == total
-
+    
+    @validate_mode
     def leaderboard(self, mode, top_n=10):
         mode_scores = [
             s for s in self.__scores.values() if s.mode.lower() == mode.lower()
