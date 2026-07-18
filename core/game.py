@@ -5,6 +5,7 @@ from exceptions import InvalidModeError
 from core.models import Score
 from core.storage import load_data, save_data
 from config import (
+    GAME_FILE,
     VALID_MODES,
     NUM_EASY_QUESTIONS,
     NUM_MODERATE_QUESTIONS,
@@ -33,10 +34,44 @@ def validate_mode(func):
 class Game:
     def __init__(self):
         self.__scores = {}
-        self.serial_num = 0
+        self.serial_num = 1
         self.__last_daily_date = None
 
+    # ───── Utils and Helpers─────────────────────
+
+    @staticmethod
+    def format_duration(seconds):
+        if seconds < 60:
+            return f"{seconds}s"
+        minutes = seconds // 60
+        secs = seconds % 60
+        return f"{minutes}m {secs}s"
+
+    @staticmethod
+    def accuracy_label(correct, total):
+        if total == 0:
+            return "No questions"
+        pct = (correct / total) * 100
+        if pct == 100:
+            return "Perfect! 💯"
+        elif pct >= 80:
+            return "Great! 🌟"
+        elif pct >= 60:
+            return "Good 👍"
+        else:
+            return "Keep practising 💪"
+
+    @staticmethod
+    def is_valid_mode(mode):
+        return mode.lower() in VALID_MODES
+
+    def is_perfect(self, correct, total):
+        return correct == total
+    
+    # ────── Game function methods ────────────────
+
     def question_generator(self, r1, r2, num_questions):
+        """Generate questions using the four basic operators randomly, with answers stored in dictionary. E.g {'12 + 4': 16}"""
         questions = {}
         operators = ["+", "-", "*", "/"]
 
@@ -46,8 +81,8 @@ class Game:
 
             if op == "/":
                 answer = random.randint(1, 10)
-                num1   = num2 * answer
-                q      = f"{num1} {op} {num2}"
+                num1 = num2 * answer
+                q = f"{num1} {op} {num2}"
                 if q not in questions:
                     questions[q] = answer
 
@@ -79,16 +114,27 @@ class Game:
 
         return self.question_generator(r1, r2, num_questions), base_point
 
+    def generate_daily_questions(self, num_questions=DAILY_QUESTIONS, r1=10, r2=50):
+        seed = self.get_daily_seed()
+        random.seed(seed)
+        questions = self.question_generator(r1, r2, num_questions)
+        random.seed()
+        return questions, 20
+
     @validate_mode
     def add_score(self, mode, score):
-        score_obj = Score(mode, score)
-        self.serial_num += 1
+        obj = Score(mode, score)
         s = self.serial_num
-        self.__scores[s] = score_obj
-        return score_obj
+        self.serial_num += 1
+        self.__scores[s] = obj
+        return obj
 
     def all_scores(self):
-        return sorted(self.__scores.values(), key=lambda x: x.get_date(), reverse=False)
+        return sorted(
+            self.__scores.values(),
+            key=lambda x: x.get_date(),
+            reverse=False
+        )
 
     def search(self, predicate):
         return [s for s in self.__scores.values() if predicate(s)]
@@ -111,6 +157,27 @@ class Game:
         self.__scores.clear()
         self.serial_num = 0
 
+    def has_played_today(self):
+        today = date.today().isoformat()
+        return self.__last_daily_date == today
+
+    def mark_daily_played(self):
+        self.__last_daily_date = date.today().isoformat()
+
+    @validate_mode
+    def leaderboard(self, mode, top_n=10):
+        mode_scores = [
+            s for s in self.__scores.values() if s.mode.lower() == mode.lower()
+        ]
+        ranked = sorted(mode_scores, key=lambda s: s.score, reverse=True)
+        return ranked[:top_n]
+
+    def get_daily_seed(self):
+        today = date.today().isoformat()
+        return today
+
+    # ────── Persistence methods ——————────────────
+
     def save_game(self, filepath):
         data = {
             "scores": [s.to_dict() for s in self.__scores.values()],
@@ -125,34 +192,19 @@ class Game:
         self.serial_num = len(self.__scores)
         self.__last_daily_date = data.get("last_daily_date", None)
 
-    def is_perfect(self, correct, total):
-        return correct == total
-    
-    @validate_mode
-    def leaderboard(self, mode, top_n=10):
-        mode_scores = [
-            s for s in self.__scores.values() if s.mode.lower() == mode.lower()
-        ]
-        ranked = sorted(mode_scores, key=lambda s: s.score, reverse=True)
-        return ranked[:top_n]
+    @classmethod
+    def from_dict(cls, data):
+        game = cls()
+        for i, s in enumerate(data.get("scores", {}, 1)):
+            game.__scores[i] = s
+        game.serial_num = len(game.__scores)
+        game.__last_daily_date = data.get("last_daily_date", None)
+        return
 
-    def get_daily_seed(self):
-        today = date.today().isoformat()
-        return today
-
-    def generate_daily_questions(self, num_questions=DAILY_QUESTIONS, r1=10, r2=50):
-        seed = self.get_daily_seed()
-        random.seed(seed)
-        questions = self.question_generator(r1, r2, num_questions)
-        random.seed()
-        return questions, 20
-
-    def has_played_today(self):
-        today = date.today().isoformat()
-        return self.__last_daily_date == today
-
-    def mark_daily_played(self):
-        self.__last_daily_date = date.today().isoformat()
+    @classmethod
+    def new_game(cls):
+        game = cls()
+        game.load_game(GAME_FILE)
 
 
 # Returns multiplier according to streak
