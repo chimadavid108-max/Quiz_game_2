@@ -264,23 +264,17 @@ def run(title, filepath):
                 print_leaderboard(scores, mode)
 
             elif choice == "6":
-                ans = input("\n  Clear all scores? (yes/no): ").strip().lower()
+                ans = input("\n  Clear all scores? (y/n): ").strip().lower()
                 if ans in ["y", "yes"]:
                     game.clear_scores()
                     game.save_game(filepath)
-                    print("  🗑️ Scores deleted.")
+                    print("  📤 Scores deleted.")
 
             elif choice == "7":
                 daily_challenge(filepath, game)
 
             elif choice == "0":
-                ans = input("\n  Exit? (yes/no): ").strip().lower()
-                if ans in ["y", "yes"]:
-                    print("\n" + line("~"))
-                    print(f"{' ' * 6}👋 Brain break time! See you next time!")
-                    print(line("~"))
-                    time.sleep(1)
-                    break
+                break
             else:
                 print("\n  ❌ Invalid input.")
 
