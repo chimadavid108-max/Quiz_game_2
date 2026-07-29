@@ -3,7 +3,7 @@ import time
 import select
 import threading
 from exceptions import InvalidModeError, InvalidAnswerError
-from core.game import Game, get_streak_label, get_speed_bonus, get_multiplier
+from core.game import Game, POINTS_LEN, get_streak_label, get_speed_bonus, get_multiplier
 from ui.display import (
     line,
     print_header,
@@ -118,14 +118,14 @@ def timed_input(prompt, timeout=10):
         return None, elapsed
 
 
-def play_questions(questions, base_points, mode):
-    total = len(questions)
+def play_questions(question, len_question, base_points, mode):
     score = 0
     streak = 0
     correct = 0
     question_num = 0
+    total = len_question
 
-    for q, a in questions.items():
+    for q, a in question:
         clear_screen()
         question_num += 1
         is_correct = False
@@ -170,14 +170,32 @@ def play_questions(questions, base_points, mode):
     return score, total, correct
 
 
+def check_answer(filepath, game):
+    mode = mode_menu()
+    if mode is None:
+        return
+    
+    base_points, len_question = POINTS_LEN[mode]
+    question = game.generate_questions(mode)
+    score, total, correct = play_questions(question, len_question, base_points, mode)
+
+    clear_screen()
+    if game.is_perfect(correct, total):
+        print_perfect_game()
+    print_game_result(score, correct, total, mode)
+    game.add_score(mode, score)
+    game.save_game(filepath)
+
+
 def daily_challenge(filepath, game):
     if game.has_played_today():
         print("  🎯 You've already completed today's challenge.")
         print("  Come back tomorrow!")
         return
 
-    questions, base_points = game.generate_daily_questions()
-    score, total, correct = play_questions(questions, base_points, "daily")
+    base_points, len_question  = POINTS_LEN["daily"]
+    question = game.generate_daily_questions()
+    score, total, correct = play_questions(question, len_question, base_points, "daily")
 
     clear_screen()
     print(line())
@@ -199,24 +217,9 @@ def play_mode(mode, filepath):
     game = Game()
     game.load_game(filepath)
 
-    questions, base_points = game.generate_questions(mode)
-    score, total, correct = play_questions(questions, base_points, mode)
-
-    clear_screen()
-    if game.is_perfect(correct, total):
-        print_perfect_game()
-    print_game_result(score, correct, total, mode)
-    game.add_score(mode, score)
-    game.save_game(filepath)
-
-
-def check_answer(filepath, game):
-    mode = mode_menu()
-    if mode is None:
-        return
-
-    questions, base_points = game.generate_questions(mode)
-    score, total, correct = play_questions(questions, base_points, mode)
+    base_points, len_question = POINTS_LEN[mode]
+    question = game.generate_questions(mode)
+    score, total, correct = play_questions(question, len_question, base_points, mode)
 
     clear_screen()
     if game.is_perfect(correct, total):

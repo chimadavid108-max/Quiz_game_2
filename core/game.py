@@ -20,6 +20,13 @@ OPERATIONS = {
     "*": lambda a, b: a * b
 }
 
+POINTS_LEN = {
+    "easy"    : (5, NUM_EASY_QUESTIONS),
+    "moderate": (20, NUM_MODERATE_QUESTIONS),
+    "hard"    : (50, NUM_HARD_QUESTIONS),
+    "daily"   : (20, DAILY_QUESTIONS)
+}
+
 
 def validate_mode(func):
     @functools.wraps(func)
@@ -72,10 +79,11 @@ class Game:
 
     def question_generator(self, r1, r2, num_questions):
         """Generate questions using the four basic operators randomly, with answers stored in dictionary. E.g {'12 + 4': 16}"""
-        questions = {}
         operators = ["+", "-", "*", "/"]
+        seen = set()
+        questions_index = 0
 
-        while len(questions) < num_questions:
+        while questions_index < num_questions:
             num2 = random.randint(r1, r2)
             op = random.choice(operators)
 
@@ -83,8 +91,8 @@ class Game:
                 answer = random.randint(1, 10)
                 num1 = num2 * answer
                 q = f"{num1} {op} {num2}"
-                if q not in questions:
-                    questions[q] = answer
+                if q not in seen:
+                    yield q, answer
 
             else:
                 num1 = random.randint(r1, r2)
@@ -92,34 +100,35 @@ class Game:
                     num1, num2 = num2, num1
 
                 q = f"{num1} {op} {num2}"
-                if q not in questions:
-                    questions[q] = OPERATIONS[op](num1, num2)
+                if q not in seen:
+                    yield q, OPERATIONS[op](num1, num2)
+            seen.add(q)
+            questions_index += 1
 
-        return questions
 
     @validate_mode
     def generate_questions(self, mode):
         if mode == "easy":
             num_questions = NUM_EASY_QUESTIONS
-            r1, r2, base_point = 1, 20, 5
+            r1, r2  = 1, 20
         elif mode == "moderate":
             num_questions = NUM_MODERATE_QUESTIONS
-            r1, r2, base_point = 10, 50, 20
+            r1, r2  = 10, 50
         elif mode == "hard":
             num_questions = NUM_HARD_QUESTIONS
-            r1, r2, base_point = 50, 500, 50
+            r1, r2 = 50, 500
         else:
             num_questions = 0
-            r1, r2, base_point = 0, 0, 0
+            r1, r2 = 0, 0
 
-        return self.question_generator(r1, r2, num_questions), base_point
+        return self.question_generator(r1, r2, num_questions)
 
     def generate_daily_questions(self, num_questions=DAILY_QUESTIONS, r1=10, r2=50):
         seed = self.get_daily_seed()
         random.seed(seed)
         questions = self.question_generator(r1, r2, num_questions)
         random.seed()
-        return questions, 20
+        return questions
 
     @validate_mode
     def add_score(self, mode, score):
