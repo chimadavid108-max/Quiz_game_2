@@ -103,8 +103,8 @@ def print_stats(game):
 
 def print_perfect_game():
     print(line())
-    print("      🌟  PERFECT GAME!  🌟")
-    print("  Every answer was correct!")
+    print(f"🌟  PERFECT GAME!  🌟".center(53))
+    print("Every answer was correct!".center(53))
     print(line() + "\n")
 
 

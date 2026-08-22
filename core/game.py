@@ -1,6 +1,7 @@
 import random
 import functools
 from datetime import date
+from collections import defaultdict
 from exceptions import InvalidModeError
 from core.models import Score
 from core.storage import load_data, save_data
@@ -14,17 +15,13 @@ from config import (
 )
 
 # Used in question generator for cleaner logic
-OPERATIONS = {
-    "+": lambda a, b: a + b,
-    "-": lambda a, b: a - b,
-    "*": lambda a, b: a * b
-}
+OPERATIONS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b}
 
 POINTS_LEN = {
-    "easy"    : (5, NUM_EASY_QUESTIONS),
+    "easy": (5, NUM_EASY_QUESTIONS),
     "moderate": (20, NUM_MODERATE_QUESTIONS),
-    "hard"    : (50, NUM_HARD_QUESTIONS),
-    "daily"   : (20, DAILY_QUESTIONS)
+    "hard": (50, NUM_HARD_QUESTIONS),
+    "daily": (20, DAILY_QUESTIONS),
 }
 
 
@@ -35,6 +32,7 @@ def validate_mode(func):
         if mode not in VALID_MODES:
             raise InvalidModeError(f"Invalid mode '{mode}'")
         return func(self, mode, *args, **kwargs)
+
     return wrapper
 
 
@@ -74,7 +72,7 @@ class Game:
 
     def is_perfect(self, correct, total):
         return correct == total
-    
+
     # ────── Game function methods ────────────────
 
     def question_generator(self, r1, r2, num_questions):
@@ -105,15 +103,14 @@ class Game:
             seen.add(q)
             questions_index += 1
 
-
     @validate_mode
     def generate_questions(self, mode):
         if mode == "easy":
             num_questions = NUM_EASY_QUESTIONS
-            r1, r2  = 1, 20
+            r1, r2 = 1, 20
         elif mode == "moderate":
             num_questions = NUM_MODERATE_QUESTIONS
-            r1, r2  = 10, 50
+            r1, r2 = 10, 50
         elif mode == "hard":
             num_questions = NUM_HARD_QUESTIONS
             r1, r2 = 50, 500
@@ -139,26 +136,24 @@ class Game:
         return obj
 
     def all_scores(self):
-        return sorted(
-            self.__scores.values(),
-            key=lambda x: x.get_date(),
-            reverse=False
-        )
+        return sorted(self.__scores.values(), key=lambda x: x.get_date(), reverse=False)
 
     def search(self, predicate):
         return [s for s in self.__scores.values() if predicate(s)]
 
     def stats(self):
+        mode_data = defaultdict(list)
+
+        for s in self.__scores.values():
+            mode_data[s.mode].append(s.score)
+
         result = {}
-        for m in VALID_MODES:
-            mode_scores = [s.score for s in self.__scores.values() if s.mode == m]
-            result[m] = {
-                "games": len(mode_scores),
-                "total": sum(mode_scores),
-                "best": max(mode_scores) if mode_scores else 0,
-                "average": (
-                    round(sum(mode_scores) / len(mode_scores), 1) if mode_scores else 0
-                ),
+        for mode, scores in mode_data.items():
+            result[mode] = {
+                "games": len(scores),
+                "total": sum(scores),
+                "best": max(scores) if scores else 0,
+                "average": (round(sum(scores) / len(scores), 1) if scores else 0),
             }
         return result
 
